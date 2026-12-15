@@ -5,7 +5,7 @@
   --eml-panel: var(--background-secondary);
   --eml-panel-alt: var(--background-primary-alt);
   --eml-accent: var(--interactive-accent);
-  --eml-warning: #9a6700;
+  --eml-warning: var(--text-warning);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;

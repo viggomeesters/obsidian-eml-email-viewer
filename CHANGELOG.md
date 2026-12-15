@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- The warning icon takes its colour from the theme (Obsidian's `--text-warning`) instead of a fixed colour, so it follows the theme and light/dark.
+
 ## 0.1.3 - 2026-11-16
 
 - Maintenance verification for Obsidian 1.15.1 on macOS desktop.
