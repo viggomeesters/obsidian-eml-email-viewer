@@ -1,5 +1,5 @@
 #!/bin/sh
-# check-obsidian.sh v8 — shared Obsidian plugin check from the obsidian-plugin skill.
+# check-obsidian.sh v9 — shared Obsidian plugin check from the obsidian-plugin skill.
 # Copy to scripts/check-obsidian.sh in a plugin repository and call it from
 # scripts/check.sh (the repository's single check entry). Update by copying a
 # newer version over it; the version on the first line tells which one you have.
@@ -306,6 +306,63 @@ for (const f of fs.readFileSync(0, "utf8").split("\n").filter(Boolean)) {
 if [ -n "$leaks" ]; then
 	printf '%s\n' "$leaks"
 	warn "timers or global listeners may survive unload; use registerInterval/registerDomEvent"
+fi
+
+step "Startup work"
+# onload runs at every app start, on mobile too. Walking the whole vault belongs
+# in onLayoutReady, an event or the view, not directly in onload (from v9).
+# Calls inside a callback, arrow function or method defined in onload are not counted.
+startup=$(printf '%s\n' "$srcfiles" | node -e '
+const fs = require("fs");
+const walk = /\.(getFiles|getMarkdownFiles|getAllLoadedFiles)\s*\(/g;
+function close(s, i) { // s[i] is "{": index after its matching "}"
+	let d = 0;
+	for (let j = i; j < s.length; j++) {
+		const c = s[j];
+		if (c === "{") d++;
+		else if (c === "}" && --d === 0) return j + 1;
+	}
+	return s.length;
+}
+function nested(body) { // [start, end) ranges of functions defined inside body
+	const out = [];
+	let m;
+	const arrow = /=>\s*/g;
+	while ((m = arrow.exec(body))) {
+		const i = m.index + m[0].length;
+		if (body[i] === "{") { out.push([i, close(body, i)]); continue; }
+		let d = 0, j = i;
+		for (; j < body.length; j++) {
+			const c = body[j];
+			if ("([{".includes(c)) d++;
+			else if (")]}".includes(c)) { if (d === 0) break; d--; }
+			else if ((c === "," || c === ";") && d === 0) break;
+		}
+		out.push([i, j]);
+	}
+	const fn = /\bfunction\b[^{]*\{|[,{]\s*(async\s+)?(?!(if|for|while|switch|catch|with)\b)\w+\s*\([^()]*\)\s*\{/g;
+	while ((m = fn.exec(body))) { const i = m.index + m[0].length - 1; out.push([i, close(body, i)]); }
+	return out;
+}
+for (const f of fs.readFileSync(0, "utf8").split("\n").filter(Boolean)) {
+	const s = fs.readFileSync(f, "utf8");
+	const head = /\b(async\s+)?onload\s*\(\s*\)\s*(:\s*[\w<>]+\s*)?\{/g;
+	let h;
+	while ((h = head.exec(s))) {
+		const start = h.index + h[0].length - 1, end = close(s, start);
+		const body = s.slice(start + 1, end - 1), skip = nested(body);
+		let m;
+		walk.lastIndex = 0;
+		while ((m = walk.exec(body))) {
+			if (skip.some(([a, b]) => m.index >= a && m.index < b)) continue;
+			console.log(f + ":" + s.slice(0, start + 1 + m.index).split("\n").length + " " + m[1] + "() directly in onload");
+		}
+	}
+}
+')
+if [ -n "$startup" ]; then
+	printf '%s\n' "$startup"
+	warn "onload walks the vault at every start; move it to onLayoutReady, the view or an event"
 fi
 
 step "Privacy"
