@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.1.4] - 2026-12-15
 
 - The warning icon takes its colour from the theme (Obsidian's `--text-warning`) instead of a fixed colour, so it follows the theme and light/dark.
 

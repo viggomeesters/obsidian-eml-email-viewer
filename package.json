@@ -1,6 +1,6 @@
 {
   "name": "obsidian-eml-email-viewer",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Read-only local .eml email viewer with safe previews and MIME source fallback.",
   "license": "MIT",
   "author": "Viggo Meesters",
