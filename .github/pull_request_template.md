@@ -4,9 +4,7 @@
 
 ## Checks
 
-- [ ] `npm run build`
-- [ ] `npx tsc --noEmit`
-- [ ] `npm test`
+- [ ] `./scripts/check.sh`
 - [ ] Tested plain text `.eml`
 - [ ] Tested HTML `.eml` with remote content blocked
 - [ ] Tested malformed MIME fallback

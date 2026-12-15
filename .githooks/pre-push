@@ -1,0 +1,7 @@
+#!/bin/sh
+# Runs the full local check before every push. Enable once per clone:
+#   git config core.hooksPath .githooks
+# Git exports GIT_DIR and friends to hooks (in a worktree too); clear them so
+# tests that create their own temporary repositories do not see this one.
+unset $(git rev-parse --local-env-vars)
+exec ./scripts/check.sh
